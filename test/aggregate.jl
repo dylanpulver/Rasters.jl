@@ -82,6 +82,17 @@ series = RasterSeries([stack1, stack2], (Ti(dates),))
     @test all(lookup(aggE)[k] === raw[3 * k] for k in 1:length(lookup(aggE)))
     disagE = disaggregate(aggE, 3)
     @test all(lookup(disagE)[3 * k] === lookup(aggE)[k] for k in 1:length(lookup(aggE)))
+
+    # Integer Start/End lookups disaggregate to fractional values
+    A_int_s = Raster([10, 20], X(1:2; sampling=Intervals(Start())))
+    disagS_int = disaggregate(dims(A_int_s, X), 2)
+    @test lookup(disagS_int) == [1.0, 1.5, 2.0, 2.5]
+    @test step(disagS_int) == 0.5
+    A_int_e = Raster([10, 20], X(1:2; sampling=Intervals(End())))
+    @test lookup(disaggregate(dims(A_int_e, X), 2)) == [0.5, 1.0, 1.5, 2.0]
+    @test disaggregate(A_int_s, 2) == [10, 10, 20, 20]
+    A_dt = Raster([1, 2], Ti(DateTime(2000):Hour(2):DateTime(2000, 1, 1, 2); sampling=Intervals(Start())))
+    @test lookup(disaggregate(dims(A_dt, Ti), 2)) == DateTime(2000):Hour(1):DateTime(2000, 1, 1, 3)
 end
 
 @testset "aggregate a single dim" begin 

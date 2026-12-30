@@ -309,7 +309,9 @@ function _disaggregate_with_grid(l::Lookup, intscale::Int)
     # `block_offset` is where l[k] sits within its intscale-cell block:
     # Start+Forward / End+Reverse → 0; End+Forward / Start+Reverse → intscale-1.
     block_offset = _agoffset(Int, locus(l), order(l), intscale)
-    result = Vector{eltype(l)}(undef, n * intscale)
+    # Integer lookups get fractional values between grid points
+    T = Base.promote_op(+, eltype(l), typeof(s_unit))
+    result = Vector{T}(undef, n * intscale)
     for k in 1:n
         v = l[k]
         base = (k - 1) * intscale + 1
