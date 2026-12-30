@@ -46,6 +46,10 @@ series = RasterSeries([stack1, stack2], (Ti(dates),))
     aglon = aggregate(Center(), dimz[1], 3)
     @test step(lookup(aglon)) === 30.0
     @test val(aglon) == [40.0]
+    # A scale larger than the dimension uses its length
+    @test aggregate(Center(), dimz[1], 5) == aglon
+    @test aggregate(sum, dimz[1], 5) == dims(aggregate(sum, array1, (X(5),)), X)
+    @test aggregate(Start(), lat, 10) == aggregate(Start(), lat, 6)
     disaglon = disaggregate(aglon, 3)
     @test lookup(disaglon) == lookup(dimz[1])
     @test span(disaglon) == span(dimz[1])

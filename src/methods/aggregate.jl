@@ -106,6 +106,8 @@ aggregate(method, d::Dimension, scale) = rebuild(d, aggregate(method, lookup(d),
 aggregate(method, l::Lookup, scale::Colon) = aggregate(method, l, length(l)) 
 aggregate(method, l::Lookup, scale::Nothing) = aggregate(method, l, 1) 
 function aggregate(method, l::Lookup, scale::Int)
+    # Scales larger than the lookup use its length, as for arrays
+    isempty(l) || (scale = _scale2int(Ag(), l, scale))
     if !(issampled(l) && isordered(l))
         # Categorical and Unordered lookups are just broken
         # by aggregate, so use NoLookup
